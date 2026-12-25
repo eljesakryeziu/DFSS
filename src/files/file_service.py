@@ -1,4 +1,3 @@
-
 import os
 import uuid
 
@@ -78,6 +77,10 @@ class FileService:
 
         results = []
 
+        # Lejon kerkimin me ose pa pike (pdf ose .pdf)
+        if file_type:
+            file_type = "." + file_type.lower().lstrip(".")
+
         for metadata in self.files.values():
 
             if metadata.is_deleted:
@@ -89,7 +92,7 @@ class FileService:
             if owner and owner.lower() != metadata.owner.lower():
                 continue
 
-            if file_type and file_type.lower() != metadata.file_type.lower():
+            if file_type and file_type != metadata.file_type.lower():
                 continue
 
             results.append(metadata)
