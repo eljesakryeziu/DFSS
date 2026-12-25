@@ -155,6 +155,26 @@ class TestFileService(unittest.TestCase):
             metadata.file_id
         )
 
+    # Testimi i refuzimit te rikthimit pas 30 diteve
+    def test_restore_after_retention_expired(self):
+
+        file = io.BytesIO(b"Test content")
+        file.filename = "expired.pdf"
+
+        metadata = self.service.upload_file(file, "user1")
+
+        self.service.delete_file(metadata.file_id)
+
+        # Simulimi i kalimit te 31 diteve
+        metadata.retention_until = (
+            datetime.now() - timedelta(days=1)
+        )
+
+        result = self.service.restore_file(metadata.file_id)
+
+        self.assertFalse(result)
+        self.assertTrue(metadata.is_deleted)
+
 
 if __name__ == "__main__":
     unittest.main()
