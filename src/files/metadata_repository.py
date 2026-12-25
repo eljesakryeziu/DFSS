@@ -3,14 +3,33 @@ import os
 import json
 import sqlite3
 
+from contextlib import contextmanager
 from datetime import datetime
 
 from src.files.metadata import FileMetadata
 
 
+@contextmanager
+def database_connection(database_path):
+
+    connection = sqlite3.connect(database_path)
+
+    try:
+        yield connection
+        connection.commit()
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
+
+
 class MetadataRepository:
 
     def __init__(self, database_path="storage/metadata.db"):
+
         self.database_path = database_path
 
         os.makedirs(os.path.dirname(database_path), exist_ok=True)
@@ -20,7 +39,7 @@ class MetadataRepository:
     # Krijimi i tabeles per metadata
     def create_table(self):
 
-        with sqlite3.connect(self.database_path) as connection:
+        with database_connection(self.database_path) as connection:
 
             connection.execute("""
                 CREATE TABLE IF NOT EXISTS files (
@@ -40,7 +59,7 @@ class MetadataRepository:
     # Ruajtja e metadata-ve ne databaze
     def save(self, metadata):
 
-        with sqlite3.connect(self.database_path) as connection:
+        with database_connection(self.database_path) as connection:
 
             connection.execute("""
                 INSERT OR REPLACE INTO files (
@@ -75,7 +94,7 @@ class MetadataRepository:
     # Marrja e te gjitha metadata-ve
     def get_all(self):
 
-        with sqlite3.connect(self.database_path) as connection:
+        with database_connection(self.database_path) as connection:
 
             connection.row_factory = sqlite3.Row
 
@@ -88,7 +107,7 @@ class MetadataRepository:
     # Kerkimi i metadata-s sipas ID-se
     def get_by_id(self, file_id):
 
-        with sqlite3.connect(self.database_path) as connection:
+        with database_connection(self.database_path) as connection:
 
             connection.row_factory = sqlite3.Row
 
@@ -124,7 +143,7 @@ class MetadataRepository:
     # Fshirja e metadata-s nga databaza
     def delete(self, file_id):
 
-        with sqlite3.connect(self.database_path) as connection:
+        with database_connection(self.database_path) as connection:
 
             connection.execute(
                 "DELETE FROM files WHERE file_id = ?",

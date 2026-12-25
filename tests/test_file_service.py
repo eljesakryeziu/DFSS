@@ -1,6 +1,7 @@
 
 import io
 import os
+import tempfile
 import unittest
 
 from datetime import datetime, timedelta
@@ -11,24 +12,37 @@ from src.files.file_service import FileService
 class TestFileService(unittest.TestCase):
 
     def setUp(self):
-        self.service = FileService("storage/test_uploads")
+
+        # Krijimi i folderit unik per secilin test
+        self.temp_dir = tempfile.TemporaryDirectory(
+            prefix="dfss_test_"
+        )
+
+        self.test_folder = self.temp_dir.name
+
+        self.upload_folder = os.path.join(
+            self.test_folder,
+            "uploads"
+        )
+
+        os.makedirs(self.upload_folder, exist_ok=True)
+
+        self.service = FileService(
+            storage_path=self.upload_folder,
+            metadata_database_path=os.path.join(
+                self.test_folder,
+                "metadata.db"
+            ),
+            audit_database_path=os.path.join(
+                self.test_folder,
+                "audit.db"
+            )
+        )
 
     def tearDown(self):
-        # Pastrimi i fajllave testues
-        for file_id in list(self.service.files.keys()):
-            file_path = os.path.join(
-                self.service.storage_path,
-                file_id
-            )
 
-            if os.path.exists(file_path):
-                os.remove(file_path)
-
-            self.service.repository.delete(file_id)
-
-        if os.path.exists(self.service.storage_path):
-            if not os.listdir(self.service.storage_path):
-                os.rmdir(self.service.storage_path)
+        # Fshirja e te dhenave testuese
+        self.temp_dir.cleanup()
 
     # Testimi i ngarkimit te fajllit
     def test_upload_file(self):
@@ -51,10 +65,13 @@ class TestFileService(unittest.TestCase):
         self.service.upload_file(file, "user1")
 
         results = self.service.search_files(
-            filename="raporti"
+            filename="raporti",
+            file_type=".pdf",
+            owner="user1"
         )
 
         self.assertEqual(len(results), 1)
+        self.assertEqual(results[0].filename, "raporti.pdf")
 
     # Testimi i fshirjes dhe rikthimit
     def test_delete_and_restore(self):
@@ -97,6 +114,13 @@ class TestFileService(unittest.TestCase):
 
         self.service.repository.save(metadata)
 
+        file_path = os.path.join(
+            self.service.storage_path,
+            metadata.file_id
+        )
+
+        self.assertTrue(os.path.exists(file_path))
+
         # Kontrollimi i afatit
         self.service.check_retention()
 
@@ -114,12 +138,22 @@ class TestFileService(unittest.TestCase):
         )
 
         # Kontrollimi i fshirjes nga storage
-        file_path = os.path.join(
-            self.service.storage_path,
+        self.assertFalse(os.path.exists(file_path))
+
+        # Kontrollimi i regjistrimit ne Audit Log
+        logs = self.service.audit_log.get_all()
+
+        permanent_deletions = [
+            log for log in logs
+            if log["action"] == "PERMANENT_DELETE"
+        ]
+
+        self.assertEqual(len(permanent_deletions), 1)
+
+        self.assertEqual(
+            permanent_deletions[0]["file_id"],
             metadata.file_id
         )
-
-        self.assertFalse(os.path.exists(file_path))
 
 
 if __name__ == "__main__":

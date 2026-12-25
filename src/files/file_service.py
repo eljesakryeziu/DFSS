@@ -11,11 +11,16 @@ from src.admin.audit_log import AuditLog
 
 class FileService:
 
-    def __init__(self, storage_path="storage/uploads"):
+    def __init__(
+        self,
+        storage_path="storage/uploads",
+        metadata_database_path="storage/metadata.db",
+        audit_database_path="storage/audit.db"
+    ):
 
         self.storage_path = storage_path
-        self.repository = MetadataRepository()
-        self.audit_log = AuditLog()
+        self.repository = MetadataRepository(metadata_database_path)
+        self.audit_log = AuditLog(audit_database_path)
         self.files = {}
 
         os.makedirs(self.storage_path, exist_ok=True)
@@ -33,30 +38,6 @@ class FileService:
 
         for metadata in metadata_list:
             self.files[metadata.file_id] = metadata
-
-        # Rikthimi i metadata-s per fajllin e mbetur ne storage
-        for filename in os.listdir(self.storage_path):
-
-            file_path = os.path.join(self.storage_path, filename)
-
-            if not os.path.isfile(file_path):
-                continue
-
-            if filename not in self.files:
-
-                if filename == "144d0273-08b7-4f0b-8e3e-5a35c099a675":
-
-                    metadata = FileMetadata(
-                        file_id=filename,
-                        filename="TOR-Group10.docx",
-                        file_size=os.path.getsize(file_path),
-                        file_type=".docx",
-                        owner="user1",
-                        upload_date=datetime.now()
-                    )
-
-                    self.files[filename] = metadata
-                    self.repository.save(metadata)
 
     # Ngarkimi i fajllit
     def upload_file(self, uploaded_file, owner):
@@ -118,14 +99,11 @@ class FileService:
     # Shfaqja e fajllave te fshire ne shporte
     def get_deleted_files(self):
 
-        results = []
-
-        for metadata in self.files.values():
-
-            if metadata.is_deleted:
-                results.append(metadata)
-
-        return results
+        return [
+            metadata
+            for metadata in self.files.values()
+            if metadata.is_deleted
+        ]
 
     # Fshirja e fajllit ne shporte
     def delete_file(self, file_id):
@@ -169,20 +147,12 @@ class FileService:
         metadata = self.files.get(file_id)
 
         if metadata is None or not metadata.is_deleted:
-
-            self.audit_log.record(
-                "unknown",
-                "RESTORE_FAILED",
-                file_id,
-                "Rikthimi deshtoi"
-            )
-
             return False
 
-        if metadata.deletion_date is None:
+        if metadata.retention_until is None:
             return False
 
-        if datetime.now() > metadata.deletion_date + timedelta(days=30):
+        if datetime.now() >= metadata.retention_until:
             return False
 
         metadata.is_deleted = False
