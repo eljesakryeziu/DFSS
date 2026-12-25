@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="sq">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DFSS - Admin Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <div class="logo-icon">D</div>
+            <div>
+                <h2>DFSS</h2>
+                <span>File Storage System</span>
+            </div>
+        </div>
+
+        <div class="menu-title">MENU</div>
+
+        <a href="/admin/" class="menu-item active">
+            <span>▦</span> Dashboard
+        </a>
+
+        <a href="/files/" class="menu-item">
+            <span>▤</span> Menaxhimi i fajllave
+        </a>
+
+        <a href="#audit" class="menu-item">
+            <span>◷</span> Audit Log
+        </a>
+
+        <div class="sidebar-bottom">
+            <div class="admin-profile">
+                <div class="avatar">A</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <span>Admin Panel</span>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>Dashboard</h1>
+                <p>Menaxhimi dhe monitorimi i sistemit DFSS</p>
+            </div>
+
+            <div class="topbar-right">
+                <span class="status-dot"></span>
+                Sistemi aktiv
+            </div>
+
+        </header>
+
+
+        <!-- STATISTICS -->
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Pasqyra e sistemit</h2>
+                    <p>Statistikat aktuale të fajllave</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card blue">
+                    <div class="stat-icon">▤</div>
+                    <span>Gjithsej fajlla</span>
+                    <h2>{{ statistics.total_files }}</h2>
+                    <small>Fajllat në sistem</small>
+                </div>
+
+                <div class="stat-card green">
+                    <div class="stat-icon">✓</div>
+                    <span>Fajlla aktivë</span>
+                    <h2>{{ statistics.active_files }}</h2>
+                    <small>Fajlla të disponueshëm</small>
+                </div>
+
+                <div class="stat-card orange">
+                    <div class="stat-icon">♲</div>
+                    <span>Fajlla të fshirë</span>
+                    <h2>{{ statistics.deleted_files }}</h2>
+                    <small>Fajlla në shportë</small>
+                </div>
+
+                <div class="stat-card purple">
+                    <div class="stat-icon">▣</div>
+                    <span>Hapësira e përdorur</span>
+                    <h2>{{ "%.2f"|format(statistics.total_size / 1048576) }} MB</h2>
+                    <small>Madhësia e fajllave aktivë</small>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- AUDIT LOG -->
+        <section class="section audit-section" id="audit">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Audit Log</h2>
+                    <p>Historiku i aktiviteteve në sistem</p>
+                </div>
+
+                <span class="log-count">
+                    {{ logs|length }} regjistrime
+                </span>
+
+            </div>
+
+
+            <!-- FILTERS -->
+            <form method="GET" action="/admin/" class="filter-form">
+
+                <div class="filter-input">
+
+                    <label>Përdoruesi</label>
+
+                    <input
+                        type="text"
+                        name="username"
+                        value="{{ username }}"
+                        placeholder="Kërko përdoruesin..."
+                    >
+
+                </div>
+
+                <div class="filter-input">
+
+                    <label>Lloji i veprimit</label>
+
+                    <select name="action">
+
+                        <option value="">Të gjitha veprimet</option>
+
+                        <option value="UPLOAD"
+                            {% if action == 'UPLOAD' %}selected{% endif %}>
+                            Upload
+                        </option>
+
+                        <option value="DOWNLOAD"
+                            {% if action == 'DOWNLOAD' %}selected{% endif %}>
+                            Download
+                        </option>
+
+                        <option value="DELETE"
+                            {% if action == 'DELETE' %}selected{% endif %}>
+                            Delete
+                        </option>
+
+                        <option value="RESTORE"
+                            {% if action == 'RESTORE' %}selected{% endif %}>
+                            Restore
+                        </option>
+
+                        <option value="PERMANENT_DELETE"
+                            {% if action == 'PERMANENT_DELETE' %}selected{% endif %}>
+                            Permanent Delete
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <button type="submit" class="search-button">
+                    Kërko
+                </button>
+
+                <a href="/admin/" class="reset-button">
+                    Pastro filtrat
+                </a>
+
+            </form>
+
+
+            <!-- AUDIT TABLE -->
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Përdoruesi</th>
+                            <th>Veprimi</th>
+                            <th>File ID</th>
+                            <th>Përshkrimi</th>
+                            <th>Data dhe koha</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for log in logs %}
+
+                        <tr>
+
+                            <td>#{{ log.log_id }}</td>
+
+                            <!-- USERNAME -->
+                            <td>
+                                <div class="user-cell">
+                                    <span>{{ log.username }}</span>
+                                </div>
+                            </td>
+
+                            <!-- ACTION -->
+                            <td>
+                                <span class="action-badge
+                                    {% if log.action == 'UPLOAD' %}upload
+                                    {% elif log.action == 'DOWNLOAD' %}download
+                                    {% elif log.action == 'DELETE' %}delete
+                                    {% elif log.action == 'RESTORE' %}restore
+                                    {% else %}permanent
+                                    {% endif %}">
+
+                                    {{ log.action }}
+
+                                </span>
+                            </td>
+
+                            <td class="file-id">
+                                {{ log.file_id or '-' }}
+                            </td>
+
+                            <td>
+                                {{ log.description or '-' }}
+                            </td>
+
+                            <td>
+                                {{ log.timestamp[:19].replace('T', ' ') }}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="6" class="empty-message">
+                                Nuk u gjet asnjë regjistrim.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer>
+            <span>DFSS - Distributed File Storage System</span>
+            <span>Admin Dashboard</span>
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

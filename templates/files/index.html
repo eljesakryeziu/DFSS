@@ -4,47 +4,60 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>DFSS - Menaxhimi i fajllave</title>
 
     <style>
         body {
             font-family: Arial, sans-serif;
             margin: 40px;
-        }
-
-        h1 {
+            background: #f5f7fb;
             color: #263b59;
         }
 
+        h1 { color: #263b59; }
+
         .section {
-            margin-top: 30px;
-            margin-bottom: 30px;
+            background: white;
+            padding: 22px;
+            margin: 25px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #00000010;
         }
 
-        .file-item {
-            border: 1px solid #ccc;
-            padding: 15px;
-            margin-bottom: 10px;
-            border-radius: 6px;
+        input {
+            padding: 9px;
+            margin-top: 7px;
+            width: 260px;
+            max-width: 90%;
         }
 
         button {
-            padding: 8px 14px;
+            padding: 9px 16px;
             margin: 5px;
             cursor: pointer;
+            border: none;
+            border-radius: 5px;
         }
 
-        .download {
-            background-color: #dceeff;
+        .download { background: #dceeff; }
+        .delete { background: #ffdede; }
+        .restore { background: #dff5df; }
+
+        .file-item {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin: 12px 0;
+            border-radius: 7px;
         }
 
-        .delete {
-            background-color: #ffdede;
+        .search-button {
+            background: #263b59;
+            color: white;
         }
 
-        .restore {
-            background-color: #dff5df;
+        .clear-button {
+            background: #e5e7eb;
+            color: #263b59;
         }
     </style>
 </head>
@@ -54,79 +67,72 @@
     <h1>DFSS</h1>
     <h2>Distributed File Storage System</h2>
 
-    <hr>
-
     <div class="section">
-
         <h3>Ngarkimi i fajllave</h3>
 
         <form action="/files/upload" method="POST"
               enctype="multipart/form-data">
 
-            <label>Zgjedh fajllin:</label>
+            <label>Zgjedh fajllin:</label><br>
             <input type="file" name="file" required>
 
             <br><br>
 
-            <label>Emri i perdoruesit:</label>
+            <label>Emri i perdoruesit:</label><br>
             <input type="text" name="owner" value="user1" required>
 
             <br><br>
 
             <button type="submit">Ngarko fajllin</button>
-
         </form>
-
     </div>
 
-    <hr>
-
     <div class="section">
-
         <h3>Kerkimi i fajllave</h3>
 
         <form action="/files/" method="GET">
 
-            <label>Emri i fajllit:</label>
+            <label>Emri i fajllit:</label><br>
             <input type="text" name="filename"
+                   value="{{ request.args.get('filename', '') }}"
                    placeholder="Shkruaj emrin">
 
             <br><br>
 
-            <label>Lloji i fajllit:</label>
+            <label>Lloji i fajllit:</label><br>
             <input type="text" name="file_type"
+                   value="{{ request.args.get('file_type', '') }}"
                    placeholder=".pdf, .docx">
 
             <br><br>
 
-            <label>Perdoruesi:</label>
+            <label>Perdoruesi:</label><br>
             <input type="text" name="owner"
+                   value="{{ request.args.get('owner', '') }}"
                    placeholder="user1">
 
             <br><br>
 
-            <button type="submit">Kerko</button>
+            <button type="submit" class="search-button">
+                Kerko
+            </button>
 
             <a href="/files/">
-                <button type="button">Pastro kerkimin</button>
+                <button type="button" class="clear-button">
+                    Pastro kerkimin
+                </button>
             </a>
 
         </form>
-
     </div>
 
-    <hr>
-
     <div class="section">
-
         <h3>Lista e fajllave</h3>
 
         {% if files %}
-
             {% for file in files %}
 
                 <div class="file-item">
-
                     <strong>{{ file.filename }}</strong>
 
                     <p>File ID: {{ file.file_id }}</p>
@@ -141,65 +147,45 @@
                         </button>
                     </a>
 
-                    <button type="button"
-                            class="delete"
+                    <button type="button" class="delete"
                             onclick="deleteFile('{{ file.file_id }}')">
                         Fshij
                     </button>
-
                 </div>
 
             {% endfor %}
-
         {% else %}
-
             <p>Nuk u gjet asnje fajll.</p>
-
         {% endif %}
-
     </div>
 
-    <hr>
-
     <div class="section">
-
         <h3>Shporta - Fajllat e fshire</h3>
 
         {% if deleted_files %}
-
             {% for file in deleted_files %}
 
                 <div class="file-item">
-
                     <strong>{{ file.filename }}</strong>
 
                     <p>File ID: {{ file.file_id }}</p>
                     <p>Perdoruesi: {{ file.owner }}</p>
                     <p>Data e fshirjes: {{ file.deletion_date }}</p>
 
-                    <button type="button"
-                            class="restore"
+                    <button type="button" class="restore"
                             onclick="restoreFile('{{ file.file_id }}')">
                         Rikthe
                     </button>
-
                 </div>
 
             {% endfor %}
-
         {% else %}
-
             <p>Shporta eshte e zbrazet.</p>
-
         {% endif %}
-
     </div>
 
     <script>
-
-        // Fshirja e fajllit
         function deleteFile(fileId) {
-
             if (!confirm("A deshiron ta fshish kete fajll?")) {
                 return;
             }
@@ -214,10 +200,7 @@
             });
         }
 
-
-        // Rikthimi i fajllit
         function restoreFile(fileId) {
-
             fetch("/files/restore/" + fileId, {
                 method: "POST"
             })
@@ -227,7 +210,6 @@
                 window.location.reload();
             });
         }
-
     </script>
 
 </body>
