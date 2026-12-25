@@ -1,0 +1,268 @@
+
+import os
+import uuid
+
+from datetime import datetime, timedelta
+
+from src.files.metadata import FileMetadata
+from src.files.metadata_repository import MetadataRepository
+from src.admin.audit_log import AuditLog
+
+
+class FileService:
+
+    def __init__(self, storage_path="storage/uploads"):
+
+        self.storage_path = storage_path
+        self.repository = MetadataRepository()
+        self.audit_log = AuditLog()
+        self.files = {}
+
+        os.makedirs(self.storage_path, exist_ok=True)
+
+        # Ngarkimi i metadata-ve nga databaza
+        self.load_files()
+
+        # Kontrollimi i afatit te ruajtjes
+        self.check_retention()
+
+    # Ngarkimi i metadata-ve nga databaza
+    def load_files(self):
+
+        metadata_list = self.repository.get_all()
+
+        for metadata in metadata_list:
+            self.files[metadata.file_id] = metadata
+
+        # Rikthimi i metadata-s per fajllin e mbetur ne storage
+        for filename in os.listdir(self.storage_path):
+
+            file_path = os.path.join(self.storage_path, filename)
+
+            if not os.path.isfile(file_path):
+                continue
+
+            if filename not in self.files:
+
+                if filename == "144d0273-08b7-4f0b-8e3e-5a35c099a675":
+
+                    metadata = FileMetadata(
+                        file_id=filename,
+                        filename="TOR-Group10.docx",
+                        file_size=os.path.getsize(file_path),
+                        file_type=".docx",
+                        owner="user1",
+                        upload_date=datetime.now()
+                    )
+
+                    self.files[filename] = metadata
+                    self.repository.save(metadata)
+
+    # Ngarkimi i fajllit
+    def upload_file(self, uploaded_file, owner):
+
+        file_id = str(uuid.uuid4())
+
+        filename = os.path.basename(uploaded_file.filename)
+        file_path = os.path.join(self.storage_path, file_id)
+
+        # Ruajtja e permbajtjes se fajllit
+        with open(file_path, "wb") as file:
+            file.write(uploaded_file.read())
+
+        metadata = FileMetadata(
+            file_id=file_id,
+            filename=filename,
+            file_size=os.path.getsize(file_path),
+            file_type=os.path.splitext(filename)[1].lower(),
+            owner=owner,
+            upload_date=datetime.now()
+        )
+
+        self.files[file_id] = metadata
+        self.repository.save(metadata)
+
+        # Regjistrimi i ngarkimit ne audit log
+        self.audit_log.record(
+            owner,
+            "UPLOAD",
+            file_id,
+            "Fajlli u ngarkua: " + filename
+        )
+
+        return metadata
+
+    # Kerkimi i fajllave
+    def search_files(self, filename=None, owner=None, file_type=None):
+
+        results = []
+
+        for metadata in self.files.values():
+
+            if metadata.is_deleted:
+                continue
+
+            if filename and filename.lower() not in metadata.filename.lower():
+                continue
+
+            if owner and owner.lower() != metadata.owner.lower():
+                continue
+
+            if file_type and file_type.lower() != metadata.file_type.lower():
+                continue
+
+            results.append(metadata)
+
+        return results
+
+    # Shfaqja e fajllave te fshire ne shporte
+    def get_deleted_files(self):
+
+        results = []
+
+        for metadata in self.files.values():
+
+            if metadata.is_deleted:
+                results.append(metadata)
+
+        return results
+
+    # Fshirja e fajllit ne shporte
+    def delete_file(self, file_id):
+
+        metadata = self.files.get(file_id)
+
+        if metadata is None or metadata.is_deleted:
+
+            self.audit_log.record(
+                "unknown",
+                "DELETE_FAILED",
+                file_id,
+                "Fshirja deshtoi: fajlli nuk u gjet ose ishte i fshire"
+            )
+
+            return False
+
+        metadata.is_deleted = True
+        metadata.deletion_date = datetime.now()
+
+        # Afati per rikthimin e fajllit eshte 30 dite
+        metadata.retention_until = (
+            metadata.deletion_date + timedelta(days=30)
+        )
+
+        self.repository.save(metadata)
+
+        # Regjistrimi i fshirjes ne audit log
+        self.audit_log.record(
+            metadata.owner,
+            "DELETE",
+            file_id,
+            "Fajlli u dergua ne shporte: " + metadata.filename
+        )
+
+        return True
+
+    # Rikthimi i fajllit brenda 30 diteve
+    def restore_file(self, file_id):
+
+        metadata = self.files.get(file_id)
+
+        if metadata is None or not metadata.is_deleted:
+
+            self.audit_log.record(
+                "unknown",
+                "RESTORE_FAILED",
+                file_id,
+                "Rikthimi deshtoi"
+            )
+
+            return False
+
+        if metadata.deletion_date is None:
+            return False
+
+        if datetime.now() > metadata.deletion_date + timedelta(days=30):
+            return False
+
+        metadata.is_deleted = False
+        metadata.deletion_date = None
+        metadata.retention_until = None
+
+        self.repository.save(metadata)
+
+        # Regjistrimi i rikthimit ne audit log
+        self.audit_log.record(
+            metadata.owner,
+            "RESTORE",
+            file_id,
+            "Fajlli u rikthye: " + metadata.filename
+        )
+
+        return True
+
+    # Shkarkimi i fajllit
+    def download_file(self, file_id):
+
+        metadata = self.files.get(file_id)
+
+        if metadata is None or metadata.is_deleted:
+
+            self.audit_log.record(
+                "unknown",
+                "DOWNLOAD_FAILED",
+                file_id,
+                "Shkarkimi deshtoi"
+            )
+
+            return None
+
+        file_path = os.path.join(self.storage_path, file_id)
+
+        if not os.path.exists(file_path):
+            return None
+
+        # Regjistrimi i shkarkimit ne audit log
+        self.audit_log.record(
+            metadata.owner,
+            "DOWNLOAD",
+            file_id,
+            "Fajlli u shkarkua: " + metadata.filename
+        )
+
+        return file_path
+
+    # Kontrollimi i afatit dhe fshirja permanente
+    def check_retention(self):
+
+        now = datetime.now()
+
+        for file_id, metadata in list(self.files.items()):
+
+            if not metadata.is_deleted:
+                continue
+
+            if metadata.retention_until is None:
+                continue
+
+            if now >= metadata.retention_until:
+
+                file_path = os.path.join(self.storage_path, file_id)
+
+                # Fshirja e permbajtjes se fajllit
+                if os.path.exists(file_path):
+                    os.remove(file_path)
+
+                # Fshirja e metadata-s nga databaza
+                self.repository.delete(file_id)
+
+                # Regjistrimi i fshirjes permanente
+                self.audit_log.record(
+                    metadata.owner,
+                    "PERMANENT_DELETE",
+                    file_id,
+                    "Fajlli u fshi pergjithmone: " + metadata.filename
+                )
+
+                # Largimi i fajllit nga memoria
+                del self.files[file_id]

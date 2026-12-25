@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DFSS - Menaxhimi i fajllave</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+
+        h1 {
+            color: #263b59;
+        }
+
+        .section {
+            margin-top: 30px;
+            margin-bottom: 30px;
+        }
+
+        .file-item {
+            border: 1px solid #ccc;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 8px 14px;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        .download {
+            background-color: #dceeff;
+        }
+
+        .delete {
+            background-color: #ffdede;
+        }
+
+        .restore {
+            background-color: #dff5df;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>DFSS</h1>
+    <h2>Distributed File Storage System</h2>
+
+    <hr>
+
+    <div class="section">
+
+        <h3>Ngarkimi i fajllave</h3>
+
+        <form action="/files/upload" method="POST"
+              enctype="multipart/form-data">
+
+            <label>Zgjedh fajllin:</label>
+            <input type="file" name="file" required>
+
+            <br><br>
+
+            <label>Emri i perdoruesit:</label>
+            <input type="text" name="owner" value="user1" required>
+
+            <br><br>
+
+            <button type="submit">Ngarko fajllin</button>
+
+        </form>
+
+    </div>
+
+    <hr>
+
+    <div class="section">
+
+        <h3>Kerkimi i fajllave</h3>
+
+        <form action="/files/" method="GET">
+
+            <label>Emri i fajllit:</label>
+            <input type="text" name="filename"
+                   placeholder="Shkruaj emrin">
+
+            <br><br>
+
+            <label>Lloji i fajllit:</label>
+            <input type="text" name="file_type"
+                   placeholder=".pdf, .docx">
+
+            <br><br>
+
+            <label>Perdoruesi:</label>
+            <input type="text" name="owner"
+                   placeholder="user1">
+
+            <br><br>
+
+            <button type="submit">Kerko</button>
+
+            <a href="/files/">
+                <button type="button">Pastro kerkimin</button>
+            </a>
+
+        </form>
+
+    </div>
+
+    <hr>
+
+    <div class="section">
+
+        <h3>Lista e fajllave</h3>
+
+        {% if files %}
+
+            {% for file in files %}
+
+                <div class="file-item">
+
+                    <strong>{{ file.filename }}</strong>
+
+                    <p>File ID: {{ file.file_id }}</p>
+                    <p>Madhesia: {{ file.file_size }} bytes</p>
+                    <p>Lloji: {{ file.file_type }}</p>
+                    <p>Perdoruesi: {{ file.owner }}</p>
+                    <p>Data: {{ file.upload_date }}</p>
+
+                    <a href="/files/download/{{ file.file_id }}">
+                        <button type="button" class="download">
+                            Shkarko
+                        </button>
+                    </a>
+
+                    <button type="button"
+                            class="delete"
+                            onclick="deleteFile('{{ file.file_id }}')">
+                        Fshij
+                    </button>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>Nuk u gjet asnje fajll.</p>
+
+        {% endif %}
+
+    </div>
+
+    <hr>
+
+    <div class="section">
+
+        <h3>Shporta - Fajllat e fshire</h3>
+
+        {% if deleted_files %}
+
+            {% for file in deleted_files %}
+
+                <div class="file-item">
+
+                    <strong>{{ file.filename }}</strong>
+
+                    <p>File ID: {{ file.file_id }}</p>
+                    <p>Perdoruesi: {{ file.owner }}</p>
+                    <p>Data e fshirjes: {{ file.deletion_date }}</p>
+
+                    <button type="button"
+                            class="restore"
+                            onclick="restoreFile('{{ file.file_id }}')">
+                        Rikthe
+                    </button>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>Shporta eshte e zbrazet.</p>
+
+        {% endif %}
+
+    </div>
+
+    <script>
+
+        // Fshirja e fajllit
+        function deleteFile(fileId) {
+
+            if (!confirm("A deshiron ta fshish kete fajll?")) {
+                return;
+            }
+
+            fetch("/files/delete/" + fileId, {
+                method: "DELETE"
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message || data.error);
+                window.location.reload();
+            });
+        }
+
+
+        // Rikthimi i fajllit
+        function restoreFile(fileId) {
+
+            fetch("/files/restore/" + fileId, {
+                method: "POST"
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message || data.error);
+                window.location.reload();
+            });
+        }
+
+    </script>
+
+</body>
+</html>
