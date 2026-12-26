@@ -83,7 +83,38 @@
             </div>
 
         </section>
+<section class="card">
+    <h2>Nyjet e ruajtjes</h2>
 
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nyja</th>
+                    <th>Statusi</th>
+                    <th>Hapesira e perdorur</th>
+                    <th>Hapesira e lire</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for node in nodes %}
+                <tr>
+                    <td>{{ node.id }}</td>
+                    <td>
+                        {% if node.status == "active" %}
+                            🟢 Aktive
+                        {% else %}
+                            🔴 E paarritshme
+                        {% endif %}
+                    </td>
+                    <td>{{ node.used|filesizeformat }}</td>
+                    <td>{{ node.free|filesizeformat }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
 
         <!-- AUDIT LOG -->
         <section class="section audit-section" id="audit">

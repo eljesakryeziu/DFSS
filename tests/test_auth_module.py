@@ -678,7 +678,7 @@ class TestQuota(AuthTestCase):
         targets = (
             (file_service.repository, "save"),
             (file_service.audit_log, "record"),
-            (__import__("shutil"), "copyfileobj"),
+            (type(file_service.nodes[0]), "store_chunk"),
         )
 
         for target, method in targets:
