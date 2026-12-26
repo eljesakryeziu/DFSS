@@ -4,7 +4,7 @@ venv/
 .venv/
 .env
 .pytest_cache/
-storage/
+/storage/
 storage/auth.db*
 *.db
 *.db-journal

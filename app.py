@@ -50,21 +50,21 @@ def home():
 
 if __name__ == "__main__":
 
-    # Krijimi i scheduler-it
     scheduler = BackgroundScheduler()
 
-    # Kontrollimi automatik i afatit cdo ore
     scheduler.add_job(
-        func=file_service.check_retention,
+        func=file_service.run_storage_maintenance,
         trigger="interval",
-        hours=1,
-        id="retention_check",
+        seconds=10,
+        id="storage_maintenance",
         replace_existing=True,
+        max_instances=1,
+        coalesce=True,
     )
 
     scheduler.start()
 
-    print("Kontrolli automatik i afatit eshte aktiv.")
+    print("Monitorimi dhe rikuperimi automatik jane aktive.")
 
     try:
         app.run(debug=True, use_reloader=False, port=5000)

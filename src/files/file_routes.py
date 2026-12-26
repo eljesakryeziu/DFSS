@@ -13,12 +13,11 @@ from flask import (
 from src.auth.access_service import DENIED_MESSAGE, READ, WRITE
 from src.auth.quota_service import QuotaExceeded, QuotaService
 from src.auth.services import auth_database, get_access
-from src.files.file_service import FileService
-
+from src.storage.distributed_service import DistributedFileService
 
 file_bp = Blueprint("files", __name__)
 
-file_service = FileService()
+file_service = DistributedFileService()
 
 quota_service = QuotaService(
     auth_database,
@@ -133,9 +132,17 @@ def upload_file():
     # Pronari eshte gjithmone perdoruesi i identifikuar
     owner = g.current_user["username"]
 
-    try:
-        metadata = file_service.upload_file(uploaded_file, owner, folder_id)
+    level = request.form.get("level", "standard").lower()
 
+    if level not in ("standard", "kritik"):
+        return jsonify({"error": "Nivel i pavlefshem"}), 400
+
+    try:
+        metadata = file_service.upload_file(
+            uploaded_file, owner, folder_id, level=level
+        )
+
+   
     except QuotaExceeded as error:
         file_service.audit_log.record(owner, "UPLOAD_FAILED", None, str(error))
 
@@ -158,16 +165,27 @@ def download_file(file_id):
     if denied:
         return denied
 
-    file_path = file_service.download_file(
-        file_id,
-        actor=g.current_user["username"]
-    )
+    try:
+        file_path = file_service.download_file(
+            file_id,
+            actor=g.current_user["username"]
+        )
+
+    except OSError:
+        return jsonify({
+            "error": "Skedari perkohesisht i paarritshem"
+        }), 503
 
     if file_path is None:
-        return jsonify({"error": "Fajlli nuk u gjet"}), 404
+        return jsonify({
+            "error": "Fajlli nuk u gjet"
+        }), 404
+
+    if isinstance(file_path, (str, os.PathLike)):
+        file_path = os.path.abspath(file_path)
 
     return send_file(
-        os.path.abspath(file_path),
+        file_path,
         as_attachment=True,
         download_name=file_service.files[file_id].filename
     )
