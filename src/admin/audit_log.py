@@ -5,6 +5,8 @@ import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timedelta
 
+from src.config import data_path
+
 
 @contextmanager
 def database_connection(database_path):
@@ -25,7 +27,7 @@ def database_connection(database_path):
 
 class AuditLog:
 
-    def __init__(self, database_path="storage/audit.db"):
+    def __init__(self, database_path=data_path("audit.db")):
 
         self.database_path = database_path
 

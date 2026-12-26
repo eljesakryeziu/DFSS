@@ -1,0 +1,92 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: #f4f6fc;
+    font-family: Arial, sans-serif;
+    color: #24344d;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 32px;
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 8px 30px #00000010;
+}
+
+h1 {
+    margin-top: 0;
+}
+
+label {
+    display: block;
+    margin: 20px 0 8px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+button {
+    width: 100%;
+    margin-top: 24px;
+    padding: 12px;
+    border: 0;
+    border-radius: 8px;
+    background: #3978ed;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.error {
+    padding: 12px;
+    background: #fff0f0;
+    color: #a61919;
+    border-radius: 8px;
+}
+
+button:hover {
+    background: #2459c0;
+}
+
+.home-link {
+    color: #24344d;
+    font-weight: bold;
+    font-size: 28px;
+    text-decoration: none;
+}
+
+.notice {
+    padding: 12px;
+    background: #e4f8ef;
+    color: #17653f;
+    border-radius: 8px;
+}
+
+.hint {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: #5d6a80;
+}
+
+.switch {
+    margin: 22px 0 0;
+    text-align: center;
+}
+
+a {
+    color: #2459c0;
+}

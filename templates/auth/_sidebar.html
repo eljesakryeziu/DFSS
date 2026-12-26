@@ -1,0 +1,53 @@
+{% macro item(href, icon, label, active) %}
+        <a href="{{ href }}" class="menu-item{{ ' active' if active }}"
+           {% if active %}aria-current="page"{% endif %}>
+            <span aria-hidden="true">{{ icon }}</span> {{ label }}
+        </a>
+{% endmacro %}
+
+{% set trash = request.args.get("view") == "trash" %}
+{% set here = request.endpoint %}
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <div class="logo-icon">D</div>
+            <div>
+                <h2>DFSS</h2>
+                <span>File Storage System</span>
+            </div>
+        </div>
+
+        <nav class="menu">
+            <div class="menu-title">MENU</div>
+
+            {{ item(url_for("files.files_page"), "▤", "Fajllat", here == "files.files_page" and not trash) }}
+            {{ item(url_for("folders.folders_page"), "▣", "Dosjet", here == "folders.folders_page") }}
+            {{ item(url_for("groups.groups_page"), "◫", "Grupet", here == "groups.groups_page") }}
+            {{ item(url_for("files.files_page", view="trash"), "♲", "Koshi", here == "files.files_page" and trash) }}
+
+            {% if current_user.role == "admin" %}
+                <div class="menu-title admin-title">ADMINISTRIMI</div>
+
+                {{ item(url_for("admin.admin_dashboard"), "▦", "Dashboard", here == "admin.admin_dashboard") }}
+                {{ item(url_for("accounts.accounts_page"), "◉", "Përdoruesit", here == "accounts.accounts_page") }}
+                {{ item(url_for("admin.admin_dashboard") + "#audit", "◷", "Audit Log", false) }}
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="admin-profile">
+                <div class="avatar">{{ current_user.username[0]|upper }}</div>
+                <div class="profile-name">
+                    <strong>{{ current_user.username }}</strong>
+                    <span>{{ {"user": "Përdorues", "leader": "Udhëheqës i njësisë", "data_officer": "Përgjegjës për të dhënat", "admin": "Administrator"}[current_user.role] }}</span>
+                </div>
+
+                <form method="POST" action="{{ url_for('auth.logout') }}" class="logout-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit">Dil</button>
+                </form>
+            </div>
+        </div>
+
+    </aside>

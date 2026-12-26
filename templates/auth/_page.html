@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>DFSS - {% block title %}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+    <script src="{{ url_for('static', filename='js/dfss.js') }}" defer></script>
+</head>
+<body>
+<div class="dashboard">
+    {% include "auth/_sidebar.html" %}
+
+    <main class="main-content app-page">
+        <header class="topbar">
+            <div>
+                <h1>{{ self.title() }}</h1>
+                <p>{% block subtitle %}{% endblock %}</p>
+            </div>
+            {% block action %}{% endblock %}
+        </header>
+
+        {% block content %}{% endblock %}
+    </main>
+</div>
+</body>
+</html>

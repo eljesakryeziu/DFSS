@@ -6,6 +6,7 @@ import sqlite3
 from contextlib import contextmanager
 from datetime import datetime
 
+from src.config import data_path
 from src.files.metadata import FileMetadata
 
 
@@ -28,7 +29,7 @@ def database_connection(database_path):
 
 class MetadataRepository:
 
-    def __init__(self, database_path="storage/metadata.db"):
+    def __init__(self, database_path=data_path("metadata.db")):
 
         self.database_path = database_path
 
@@ -52,9 +53,22 @@ class MetadataRepository:
                     is_deleted INTEGER DEFAULT 0,
                     deletion_date TEXT,
                     retention_until TEXT,
-                    chunk_map TEXT
+                    chunk_map TEXT,
+                    folder_id TEXT
                 )
             """)
+
+            # Migrimi i databazave te krijuara para dosjeve. Fajllat
+            # ekzistues mbeten pa dosje, pra privat te pronari.
+            columns = [
+                row[1]
+                for row in connection.execute("PRAGMA table_info(files)")
+            ]
+
+            if "folder_id" not in columns:
+                connection.execute(
+                    "ALTER TABLE files ADD COLUMN folder_id TEXT"
+                )
 
     # Ruajtja e metadata-ve ne databaze
     def save(self, metadata):
@@ -72,9 +86,10 @@ class MetadataRepository:
                     is_deleted,
                     deletion_date,
                     retention_until,
-                    chunk_map
+                    chunk_map,
+                    folder_id
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 metadata.file_id,
                 metadata.filename,
@@ -88,7 +103,8 @@ class MetadataRepository:
                 metadata.retention_until.isoformat()
                     if metadata.retention_until else None,
                 json.dumps(metadata.chunk_map)
-                    if metadata.chunk_map is not None else None
+                    if metadata.chunk_map is not None else None,
+                metadata.folder_id
             ))
 
     # Marrja e te gjitha metadata-ve
@@ -137,8 +153,20 @@ class MetadataRepository:
             retention_until=datetime.fromisoformat(row["retention_until"])
                 if row["retention_until"] else None,
             chunk_map=json.loads(row["chunk_map"])
-                if row["chunk_map"] else None
+                if row["chunk_map"] else None,
+            folder_id=row["folder_id"]
         )
+
+    # Madhesia logjike e fajllave te pronarit, perfshire koshin
+    def get_owner_bytes(self, owner):
+
+        with database_connection(self.database_path) as connection:
+
+            return connection.execute("""
+                SELECT COALESCE(SUM(file_size), 0)
+                FROM files
+                WHERE owner = ? COLLATE NOCASE
+            """, (owner,)).fetchone()[0]
 
     # Fshirja e metadata-s nga databaza
     def delete(self, file_id):

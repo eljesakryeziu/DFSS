@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DFSS — Regjistrimi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+
+<body>
+    <main class="login-card">
+        <a class="home-link" href="{{ url_for('home') }}">DFSS</a>
+        <p>Krijo llogari. Administratori duhet ta aktivizojë para hyrjes së parë.</p>
+
+        {% if error %}
+            <p class="error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('auth.register') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <label for="username">Emri i përdoruesit</label>
+            <input id="username" name="username" type="text" autocomplete="username"
+                   minlength="3" maxlength="64" value="{{ username }}" required>
+
+            <label for="password">Fjalëkalimi</label>
+            <input id="password" name="password" type="password"
+                   autocomplete="new-password" minlength="12"
+                   aria-describedby="password-hint" required>
+            <p class="hint" id="password-hint">Së paku 12 karaktere.</p>
+
+            <label for="confirmation">Përsërite fjalëkalimin</label>
+            <input id="confirmation" name="confirmation" type="password"
+                   autocomplete="new-password" minlength="12" required>
+
+            <button type="submit">Regjistrohu</button>
+        </form>
+
+        <p class="switch">
+            Ke llogari? <a href="{{ url_for('auth.login') }}">Hyr</a>
+        </p>
+    </main>
+</body>
+</html>

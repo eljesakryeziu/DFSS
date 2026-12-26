@@ -1,0 +1,112 @@
+{% extends "auth/_page.html" %}
+{% block title %}Dosjet{% endblock %}
+{% block subtitle %}Lejet e një dosjeje vlejnë edhe për nëndosjet e saj{% endblock %}
+
+{% block action %}
+<button type="button" class="btn primary" data-open="folder-dialog">Dosje e re</button>
+{% endblock %}
+
+{% block content %}
+{% set level_names = {1: "Lexim", 2: "Lexim dhe shkrim", 3: "Udhëheqës i njësisë", 4: "Pronar"} %}
+
+{% for folder in folders %}
+<section class="card">
+    <div class="card-head">
+        <div>
+            <h2>{{ folder.path }}</h2>
+            <p>Pronari: {{ folder.owner }}{% if folder.unit %} · Njësia: {{ folder.unit }}{% endif %}</p>
+        </div>
+        <span class="tag">{{ level_names[folder.level] }}</span>
+        <a class="btn light" href="{{ url_for('files.files_page', folder=folder.folder_id) }}">Shiko fajllat</a>
+    </div>
+
+    {% if folder.level >= 3 %}
+    <details id="folder-{{ folder.folder_id }}">
+        <summary>Ndaje dhe menaxho ({{ folder.grants|length }} leje)</summary>
+
+        <ul class="people">
+            {% for grant in folder.grants %}
+                <li>
+                    <span><strong>{{ grant.subject_name }}</strong>{{ " (grup)" if grant.subject_type == "group" }}</span>
+                    <span class="tag">{{ "Lexim dhe shkrim" if grant.permission == "write" else "Lexim" }}</span>
+                    <button type="button" class="btn danger"
+                            data-delete="{{ url_for('folders.revoke_permission', folder_id=folder.folder_id, subject_type=grant.subject_type, subject_id=grant.subject_id) }}"
+                            data-confirm="Ta heq lejen e {{ grant.subject_name }}?">Hiqe</button>
+                </li>
+            {% else %}
+                <li>Kjo dosje nuk është ndarë drejtpërdrejt me askënd.</li>
+            {% endfor %}
+        </ul>
+
+        <form data-api class="search-row" method="POST"
+              action="{{ url_for('folders.grant_permission', folder_id=folder.folder_id) }}">
+            <label>Ndaje me
+                <select name="subject_type">
+                    <option value="user">Përdorues</option>
+                    <option value="group">Grup</option>
+                </select>
+            </label>
+            <label class="grow">Emri
+                <input name="subject_name" maxlength="64" list="group-names" required>
+            </label>
+            <label>Leja
+                <select name="permission">
+                    <option value="read">Lexim</option>
+                    <option value="write">Lexim dhe shkrim</option>
+                </select>
+            </label>
+            <button type="submit" class="btn primary">Ndaj</button>
+        </form>
+
+        {% if folder.level == 4 %}
+        <div class="owner-row">
+            <form data-api class="search-row" method="POST"
+                  action="{{ url_for('folders.set_unit', folder_id=folder.folder_id) }}">
+                <label>Njësia (udhëheqësi i saj menaxhon lejet)
+                    <select name="unit">
+                        <option value="">(asnjë)</option>
+                        {% for group in groups %}
+                            <option {% if group.group_id == folder.unit_group_id %}selected{% endif %}>{{ group.name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <button type="submit" class="btn light">Ruaj njësinë</button>
+            </form>
+
+            <button type="button" class="btn danger"
+                    data-delete="{{ url_for('folders.delete_folder', folder_id=folder.folder_id) }}"
+                    data-confirm="Ta fshij dosjen {{ folder.name }}?">Fshij dosjen</button>
+        </div>
+        {% endif %}
+    </details>
+    {% endif %}
+</section>
+{% else %}
+<section class="card"><p class="empty-message">Nuk ke asnjë dosje. Krijo një për t'i ndarë fajllat me të tjerët.</p></section>
+{% endfor %}
+
+<datalist id="group-names">
+    {% for group in groups %}<option value="{{ group.name }}">Grup</option>{% endfor %}
+</datalist>
+
+<dialog id="folder-dialog" aria-labelledby="folder-title">
+    <form data-api method="POST" action="{{ url_for('folders.create_folder') }}">
+        <h2 id="folder-title">Dosje e re</h2>
+        <label>Emri
+            <input name="name" maxlength="100" required>
+        </label>
+        <label>Brenda dosjes
+            <select name="parent_id">
+                <option value="">(asnjë)</option>
+                {% for folder in folders if folder.level >= 2 %}
+                    <option value="{{ folder.folder_id }}">{{ folder.owner }}: {{ folder.path }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <div class="dialog-actions">
+            <button type="button" class="btn light" data-close>Anulo</button>
+            <button type="submit" class="btn primary">Krijo</button>
+        </div>
+    </form>
+</dialog>
+{% endblock %}

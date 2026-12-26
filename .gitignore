@@ -1,6 +1,15 @@
 __pycache__/
 *.py[cod]
 venv/
+.venv/
 .env
 .pytest_cache/
 storage/
+storage/auth.db*
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.env.*
+*.pem
+*.key
