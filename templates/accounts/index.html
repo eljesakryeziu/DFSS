@@ -1,0 +1,52 @@
+{% extends "auth/_page.html" %}
+{% block title %}Përdoruesit dhe kuotat{% endblock %}
+
+{% block subtitle %}Regjistrimet e reja janë joaktive derisa t'i aktivizosh këtu{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="table-container">
+    <table>
+        <thead>
+            <tr><th>Përdoruesi</th><th>Roli</th><th>E përdorur</th><th>Kuota (MB)</th><th>Gjendja</th></tr>
+        </thead>
+        <tbody>
+        {% for user in users %}
+            <tr>
+                <td><strong>{{ user.username }}</strong></td>
+                <td>
+                    <form data-api class="cell-form" method="POST"
+                          action="{{ url_for('accounts.update_account', user_id=user.user_id, field='role') }}">
+                        <select name="value" aria-label="Roli i {{ user.username }}">
+                            {% for role in roles %}
+                                <option {% if role == user.role %}selected{% endif %}>{{ role }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn light">Ruaj</button>
+                    </form>
+                </td>
+                <td>{{ "%.2f"|format(user.used_bytes / 1000000) }} MB</td>
+                <td>
+                    <form data-api class="cell-form" method="POST"
+                          action="{{ url_for('accounts.update_account', user_id=user.user_id, field='quota') }}">
+                        <input data-megabytes type="number" min="0" step="any" required
+                               value="{{ user.quota_bytes // 1000000 if user.quota_bytes % 1000000 == 0 else user.quota_bytes / 1000000 }}"
+                               aria-label="Kuota e {{ user.username }} në MB">
+                        <button type="submit" class="btn light">Ruaj</button>
+                    </form>
+                </td>
+                <td>
+                    <form data-api class="cell-form" method="POST"
+                          action="{{ url_for('accounts.update_account', user_id=user.user_id, field='active') }}">
+                        <input type="hidden" name="value" value="{{ 0 if user.is_active else 1 }}">
+                        <span class="tag{{ " off" if not user.is_active }}">{{ "Aktive" if user.is_active else "Joaktive" }}</span>
+                        <button type="submit" class="btn {{ "light" if user.is_active else "primary" }}">{{ "Çaktivizo" if user.is_active else "Aktivizo" }}</button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</section>
+{% endblock %}

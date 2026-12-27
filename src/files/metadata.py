@@ -16,3 +16,4 @@ class FileMetadata:
     deletion_date: Optional[datetime] = None
     retention_until: Optional[datetime] = None
     chunk_map: Optional[dict] = None
+    folder_id: Optional[str] = None

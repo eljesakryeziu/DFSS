@@ -1,0 +1,70 @@
+{% extends "auth/_page.html" %}
+{% block title %}Grupet{% endblock %}
+{% block subtitle %}Dosjet mund të ndahen me një grup të tërë{% endblock %}
+
+{% block action %}
+{% if can_create %}
+<button type="button" class="btn primary" data-open="group-dialog">Grup i ri</button>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+{% for group in groups %}
+<section class="card">
+    <div class="card-head">
+        <div>
+            <h2>{{ group.name }}</h2>
+            <p>Drejtuesi: {{ group.leader }}</p>
+        </div>
+        <span class="tag">{{ group.members|length }} {{ "anëtar" if group.members|length == 1 else "anëtarë" }}</span>
+        {% if group.can_manage %}
+            <button type="button" class="btn danger"
+                    data-delete="{{ url_for('groups.delete_group', group_id=group.group_id) }}"
+                    data-confirm="Ta fshij grupin {{ group.name }}? Hiqen edhe lejet e tij mbi dosjet.">Fshij grupin</button>
+        {% endif %}
+    </div>
+
+    <ul class="people">
+        {% for member in group.members %}
+            <li>
+                <span><strong>{{ member.username }}</strong></span>
+                {% if group.can_manage %}
+                    <button type="button" class="btn light"
+                            data-delete="{{ url_for('groups.remove_member', group_id=group.group_id, user_id=member.user_id) }}"
+                            data-confirm="Ta heq {{ member.username }} nga grupi?">Hiqe</button>
+                {% endif %}
+            </li>
+        {% else %}
+            <li>Grupi nuk ka anëtarë.</li>
+        {% endfor %}
+    </ul>
+
+    {% if group.can_manage %}
+    <form data-api class="search-row" method="POST"
+          action="{{ url_for('groups.add_member', group_id=group.group_id) }}">
+        <label class="grow">Shto përdorues
+            <input name="username" maxlength="64" placeholder="Emri i përdoruesit" required>
+        </label>
+        <button type="submit" class="btn primary">Shto</button>
+    </form>
+    {% endif %}
+</section>
+{% else %}
+<section class="card"><p class="empty-message">Nuk je në asnjë grup.</p></section>
+{% endfor %}
+
+{% if can_create %}
+<dialog id="group-dialog" aria-labelledby="group-title">
+    <form data-api method="POST" action="{{ url_for('groups.create_group') }}">
+        <h2 id="group-title">Grup i ri</h2>
+        <label>Emri
+            <input name="name" minlength="2" maxlength="64" required>
+        </label>
+        <div class="dialog-actions">
+            <button type="button" class="btn light" data-close>Anulo</button>
+            <button type="submit" class="btn primary">Krijo</button>
+        </div>
+    </form>
+</dialog>
+{% endif %}
+{% endblock %}

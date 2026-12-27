@@ -10,6 +10,8 @@
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/admin.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/auth.css') }}">
 </head>
 
 <body>
@@ -17,41 +19,7 @@
 <div class="dashboard">
 
     <!-- SIDEBAR -->
-    <aside class="sidebar">
-
-        <div class="logo">
-            <div class="logo-icon">D</div>
-            <div>
-                <h2>DFSS</h2>
-                <span>File Storage System</span>
-            </div>
-        </div>
-
-        <div class="menu-title">MENU</div>
-
-        <a href="/admin/" class="menu-item active">
-            <span>▦</span> Dashboard
-        </a>
-
-        <a href="/files/" class="menu-item">
-            <span>▤</span> Menaxhimi i fajllave
-        </a>
-
-        <a href="#audit" class="menu-item">
-            <span>◷</span> Audit Log
-        </a>
-
-        <div class="sidebar-bottom">
-            <div class="admin-profile">
-                <div class="avatar">A</div>
-                <div>
-                    <strong>Administrator</strong>
-                    <span>Admin Panel</span>
-                </div>
-            </div>
-        </div>
-
-    </aside>
+    {% include "auth/_sidebar.html" %}
 
 
     <!-- MAIN CONTENT -->
@@ -115,7 +83,38 @@
             </div>
 
         </section>
+<section class="card">
+    <h2>Nyjet e ruajtjes</h2>
 
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nyja</th>
+                    <th>Statusi</th>
+                    <th>Hapesira e perdorur</th>
+                    <th>Hapesira e lire</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for node in nodes %}
+                <tr>
+                    <td>{{ node.id }}</td>
+                    <td>
+                        {% if node.status == "active" %}
+                            🟢 Aktive
+                        {% else %}
+                            🔴 E paarritshme
+                        {% endif %}
+                    </td>
+                    <td>{{ node.used|filesizeformat }}</td>
+                    <td>{{ node.free|filesizeformat }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
 
         <!-- AUDIT LOG -->
         <section class="section audit-section" id="audit">
@@ -183,6 +182,56 @@
                             Permanent Delete
                         </option>
 
+                        <option value="LOGIN"
+                            {% if action == 'LOGIN' %}selected{% endif %}>
+                            Login
+                        </option>
+
+                        <option value="LOGIN_FAILED"
+                            {% if action == 'LOGIN_FAILED' %}selected{% endif %}>
+                            Login Failed
+                        </option>
+
+                        <option value="LOGOUT"
+                            {% if action == 'LOGOUT' %}selected{% endif %}>
+                            Logout
+                        </option>
+
+                        <option value="REGISTER"
+                            {% if action == 'REGISTER' %}selected{% endif %}>
+                            Register
+                        </option>
+
+                        <option value="ACCESS_DENIED"
+                            {% if action == 'ACCESS_DENIED' %}selected{% endif %}>
+                            Access Denied
+                        </option>
+
+                        <option value="PERMISSION_GRANT"
+                            {% if action == 'PERMISSION_GRANT' %}selected{% endif %}>
+                            Permission Grant
+                        </option>
+
+                        <option value="PERMISSION_REVOKE"
+                            {% if action == 'PERMISSION_REVOKE' %}selected{% endif %}>
+                            Permission Revoke
+                        </option>
+
+                        <option value="ROLE_CHANGE"
+                            {% if action == 'ROLE_CHANGE' %}selected{% endif %}>
+                            Role Change
+                        </option>
+
+                        <option value="QUOTA_CHANGE"
+                            {% if action == 'QUOTA_CHANGE' %}selected{% endif %}>
+                            Quota Change
+                        </option>
+
+                        <option value="ACTIVE_CHANGE"
+                            {% if action == 'ACTIVE_CHANGE' %}selected{% endif %}>
+                            Active Change
+                        </option>
+
                     </select>
 
                 </div>
@@ -236,6 +285,9 @@
                                     {% elif log.action == 'DOWNLOAD' %}download
                                     {% elif log.action == 'DELETE' %}delete
                                     {% elif log.action == 'RESTORE' %}restore
+                                    {% elif log.action != 'PERMANENT_DELETE'
+                                       and 'FAILED' not in log.action
+                                       and 'DENIED' not in log.action %}download
                                     {% else %}permanent
                                     {% endif %}">
 

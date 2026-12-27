@@ -1,216 +1,149 @@
+{% extends "auth/_page.html" %}
+{% block title %}{{ "Koshi" if trash else "Fajllat" }}{% endblock %}
+{% block subtitle %}{{ "Fajllat e fshirë ruhen 30 ditë dhe pastaj fshihen përgjithmonë" if trash else "Fajllat e tu dhe ata që të tjerët i kanë ndarë me ty" }}{% endblock %}
 
-<!DOCTYPE html>
-<html lang="sq">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DFSS - Menaxhimi i fajllave</title>
+{% block action %}
+{% if not trash %}
+    <button type="button" class="btn primary" data-open="upload-dialog">Ngarko fajll</button>
+{% endif %}
+{% endblock %}
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 40px;
-            background: #f5f7fb;
-            color: #263b59;
-        }
+{% block content %}
+{% set args = request.args %}
 
-        h1 { color: #263b59; }
+{% if trash %}
 
-        .section {
-            background: white;
-            padding: 22px;
-            margin: 25px 0;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px #00000010;
-        }
-
-        input {
-            padding: 9px;
-            margin-top: 7px;
-            width: 260px;
-            max-width: 90%;
-        }
-
-        button {
-            padding: 9px 16px;
-            margin: 5px;
-            cursor: pointer;
-            border: none;
-            border-radius: 5px;
-        }
-
-        .download { background: #dceeff; }
-        .delete { background: #ffdede; }
-        .restore { background: #dff5df; }
-
-        .file-item {
-            border: 1px solid #ddd;
-            padding: 15px;
-            margin: 12px 0;
-            border-radius: 7px;
-        }
-
-        .search-button {
-            background: #263b59;
-            color: white;
-        }
-
-        .clear-button {
-            background: #e5e7eb;
-            color: #263b59;
-        }
-    </style>
-</head>
-
-<body>
-
-    <h1>DFSS</h1>
-    <h2>Distributed File Storage System</h2>
-
-    <div class="section">
-        <h3>Ngarkimi i fajllave</h3>
-
-        <form action="/files/upload" method="POST"
-              enctype="multipart/form-data">
-
-            <label>Zgjedh fajllin:</label><br>
-            <input type="file" name="file" required>
-
-            <br><br>
-
-            <label>Emri i perdoruesit:</label><br>
-            <input type="text" name="owner" value="user1" required>
-
-            <br><br>
-
-            <button type="submit">Ngarko fajllin</button>
-        </form>
-    </div>
-
-    <div class="section">
-        <h3>Kerkimi i fajllave</h3>
-
-        <form action="/files/" method="GET">
-
-            <label>Emri i fajllit:</label><br>
-            <input type="text" name="filename"
-                   value="{{ request.args.get('filename', '') }}"
-                   placeholder="Shkruaj emrin">
-
-            <br><br>
-
-            <label>Lloji i fajllit:</label><br>
-            <input type="text" name="file_type"
-                   value="{{ request.args.get('file_type', '') }}"
-                   placeholder=".pdf, .docx">
-
-            <br><br>
-
-            <label>Perdoruesi:</label><br>
-            <input type="text" name="owner"
-                   value="{{ request.args.get('owner', '') }}"
-                   placeholder="user1">
-
-            <br><br>
-
-            <button type="submit" class="search-button">
-                Kerko
-            </button>
-
-            <a href="/files/">
-                <button type="button" class="clear-button">
-                    Pastro kerkimin
-                </button>
-            </a>
-
-        </form>
-    </div>
-
-    <div class="section">
-        <h3>Lista e fajllave</h3>
-
-        {% if files %}
-            {% for file in files %}
-
-                <div class="file-item">
-                    <strong>{{ file.filename }}</strong>
-
-                    <p>File ID: {{ file.file_id }}</p>
-                    <p>Madhesia: {{ file.file_size }} bytes</p>
-                    <p>Lloji: {{ file.file_type }}</p>
-                    <p>Perdoruesi: {{ file.owner }}</p>
-                    <p>Data: {{ file.upload_date }}</p>
-
-                    <a href="/files/download/{{ file.file_id }}">
-                        <button type="button" class="download">
-                            Shkarko
-                        </button>
-                    </a>
-
-                    <button type="button" class="delete"
-                            onclick="deleteFile('{{ file.file_id }}')">
-                        Fshij
-                    </button>
-                </div>
-
-            {% endfor %}
-        {% else %}
-            <p>Nuk u gjet asnje fajll.</p>
-        {% endif %}
-    </div>
-
-    <div class="section">
-        <h3>Shporta - Fajllat e fshire</h3>
-
-        {% if deleted_files %}
+<section class="card">
+    {% if deleted_files %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr><th>Emri</th><th>Madhësia</th><th>Pronari</th><th>Dosja</th><th>Fshihet përgjithmonë më</th><th></th></tr>
+            </thead>
+            <tbody>
             {% for file in deleted_files %}
-
-                <div class="file-item">
-                    <strong>{{ file.filename }}</strong>
-
-                    <p>File ID: {{ file.file_id }}</p>
-                    <p>Perdoruesi: {{ file.owner }}</p>
-                    <p>Data e fshirjes: {{ file.deletion_date }}</p>
-
-                    <button type="button" class="restore"
-                            onclick="restoreFile('{{ file.file_id }}')">
-                        Rikthe
-                    </button>
-                </div>
-
+                <tr>
+                    <td class="file-name">{{ file.filename }}</td>
+                    <td>{{ file.file_size|filesizeformat }}</td>
+                    <td>{{ file.owner }}</td>
+                    <td>{{ folder_path(file.folder_id) or "-" }}</td>
+                    <td>{{ file.retention_until.strftime("%d.%m.%Y") if file.retention_until else "-" }}</td>
+                    <td class="actions">
+                        <button type="button" class="btn light"
+                                data-post="{{ url_for('files.restore_file', file_id=file.file_id) }}">Rikthe</button>
+                    </td>
+                </tr>
             {% endfor %}
-        {% else %}
-            <p>Shporta eshte e zbrazet.</p>
-        {% endif %}
+            </tbody>
+        </table>
     </div>
+    {% else %}
+        <p class="empty-message">Koshi është i zbrazët.</p>
+    {% endif %}
+</section>
 
-    <script>
-        function deleteFile(fileId) {
-            if (!confirm("A deshiron ta fshish kete fajll?")) {
-                return;
-            }
+{% else %}
 
-            fetch("/files/delete/" + fileId, {
-                method: "DELETE"
-            })
-            .then(response => response.json())
-            .then(data => {
-                alert(data.message || data.error);
-                window.location.reload();
-            });
-        }
+<form action="{{ url_for('files.files_page') }}" method="GET" class="card search-row">
+    <label class="grow">Emri i fajllit
+        <input type="search" name="filename" value="{{ args.get('filename', '') }}" placeholder="Kërko fajllin...">
+    </label>
+    <label>Lloji
+        <input name="file_type" value="{{ args.get('file_type', '') }}" placeholder=".pdf">
+    </label>
+    <label>Pronari
+        <input name="owner" value="{{ args.get('owner', '') }}">
+    </label>
+    <label>Dosja
+        <select name="folder">
+            <option value="">Të gjitha</option>
+            {% for folder in folders %}
+                <option value="{{ folder.folder_id }}"
+                    {% if args.get('folder') == folder.folder_id %}selected{% endif %}>{{ folder.owner }}: {{ folder.path }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <button type="submit" class="btn primary">Kërko</button>
+    {% if args.values()|select|list %}
+        <a href="{{ url_for('files.files_page') }}" class="btn light">Pastro</a>
+    {% endif %}
+</form>
 
-        function restoreFile(fileId) {
-            fetch("/files/restore/" + fileId, {
-                method: "POST"
-            })
-            .then(response => response.json())
-            .then(data => {
-                alert(data.message || data.error);
-                window.location.reload();
-            });
-        }
-    </script>
+<section class="card">
+    {% if files %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr><th>Emri</th><th>Madhësia</th><th>Pronari</th><th>Dosja</th><th>Ngarkuar më</th><th></th></tr>
+            </thead>
+            <tbody>
+            {% for file in files %}
+                <tr>
+                    <td class="file-name">{{ file.filename }}</td>
+                    <td>{{ file.file_size|filesizeformat }}</td>
+                    <td>{{ file.owner }}</td>
+                    <td>{{ folder_path(file.folder_id) or "-" }}</td>
+                    <td>{{ file.upload_date.strftime("%d.%m.%Y %H:%M") }}</td>
+                    <td class="actions">
+                        <a class="btn light" href="{{ url_for('files.download_file', file_id=file.file_id) }}">Shkarko</a>
+                        {% if file.file_id in writable_ids %}
+                            <button type="button" class="btn danger"
+                                    data-delete="{{ url_for('files.delete_file', file_id=file.file_id) }}"
+                                    data-confirm="Ta dërgoj në kosh fajllin {{ file.filename }}?">Fshij</button>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="empty-message">Nuk u gjet asnjë fajll.</p>
+    {% endif %}
+</section>
 
-</body>
-</html>
+{% set percent = [100 * usage.used / usage.quota, 100]|min if usage.quota else 100 %}
+<section class="card quota">
+    <div class="quota-text">
+        <strong>Hapësira ime</strong>
+        <span>{{ usage.used|filesizeformat }} nga {{ usage.quota|filesizeformat }}, përfshirë koshin</span>
+    </div>
+    <progress max="100" value="{{ percent|round(1) }}" class="{{ 'full' if percent >= 90 }}"
+              aria-label="Hapësira e përdorur"></progress>
+</section>
+
+<dialog id="upload-dialog" aria-labelledby="upload-title">
+    <form data-api action="{{ url_for('files.upload_file') }}" method="POST" enctype="multipart/form-data">
+        <h2 id="upload-title">Ngarko fajll</h2>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <label>Fajlli
+            <input type="file" name="file" required>
+        </label>
+        
+        <label>Niveli i mbrojtjes
+    <select name="level">
+        <option value="standard">Standard (2 kopje)</option>
+        <option value="kritik">Kritik (3 kopje)</option>
+    </select>
+</label>
+
+        <label>Dosja
+            <select name="folder_id">
+                <option value="">Pa dosje (vetëm unë)</option>
+                {% for folder in folders if folder.level >= 2 %}
+                    <option value="{{ folder.folder_id }}"
+                        {% if args.get('folder') == folder.folder_id %}selected{% endif %}>{{ folder.owner }}: {{ folder.path }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <div class="dialog-actions">
+            <button type="button" class="btn light" data-close>Anulo</button>
+            <button type="submit" class="btn primary" data-busy="Duke ngarkuar...">Ngarko</button>
+        </div>
+    </form>
+</dialog>
+
+{% endif %}
+{% endblock %}

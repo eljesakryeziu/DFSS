@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DFSS — Hyrja</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+
+<body>
+    <main class="login-card">
+        <a class="home-link" href="{{ url_for('home') }}">DFSS</a>
+        <p>Hyni në llogarinë tuaj.</p>
+
+        {% for message in get_flashed_messages() %}
+            <p class="notice" role="status">{{ message }}</p>
+        {% endfor %}
+
+        {% if error %}
+            <p class="error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('auth.login') }}">
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token }}"
+            >
+
+            <label for="username">Emri i përdoruesit</label>
+            <input
+                id="username"
+                name="username"
+                type="text"
+                autocomplete="username"
+                maxlength="64"
+                value="{{ username | default('') }}"
+                required
+            >
+
+            <label for="password">Fjalëkalimi</label>
+            <input
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit">Hyr</button>
+        </form>
+
+        <p class="switch">
+            Nuk ke llogari? <a href="{{ url_for('auth.register') }}">Regjistrohu</a>
+        </p>
+    </main>
+</body>
+</html>

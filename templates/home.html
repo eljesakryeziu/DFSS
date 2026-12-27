@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DFSS - Ruajtja dhe ndarja e fajllave</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+</head>
+<body>
+
+{% macro entry() %}
+    {% if signed_in %}
+        <a class="button solid" href="{{ url_for('files.files_page') }}">Vazhdo te fajllat</a>
+    {% else %}
+        <a class="button solid" href="{{ url_for('auth.login') }}">Hyr</a>
+        <a class="button outline" href="{{ url_for('auth.register') }}">Regjistrohu</a>
+    {% endif %}
+{% endmacro %}
+
+<div class="top">
+    <header class="wrap header">
+        <div class="brand"><span aria-hidden="true">D</span> DFSS</div>
+        <nav>{{ entry() }}</nav>
+    </header>
+
+    <section class="wrap hero">
+        <div>
+            <h1>Dokumentet e ekipit, në një vend të vetëm</h1>
+            <p>
+                Me DFSS i ngarkon fajllat një herë dhe i ndan me kolegët.
+                Ti vendos kush i lexon dhe kush i ndryshon.
+            </p>
+            <div class="buttons">{{ entry() }}</div>
+        </div>
+
+        <div class="preview" role="img"
+             aria-label="Shembull: dosja Raportet, e ndarë me beni për lexim dhe me grupin Financat për lexim dhe shkrim">
+            <div class="preview-head"><strong>Raportet</strong><span>Pronar</span></div>
+            <div class="preview-row"><b>beni</b><span>Lexim</span></div>
+            <div class="preview-row"><b>Financat (grup)</b><span>Lexim dhe shkrim</span></div>
+            <div class="preview-row off"><b>Të tjerët</b><span>Pa qasje</span></div>
+        </div>
+    </section>
+</div>
+
+<main class="wrap">
+    <section>
+        <h2>Çfarë mund të bësh</h2>
+        <dl class="features">
+            <div><dt>Ngarko dhe gjej</dt><dd>Kërko fajllat sipas emrit, llojit, pronarit ose dosjes.</dd></div>
+            <div><dt>Ndaj dosjet</dt><dd>Jep leje leximi ose shkrimi për një person ose një grup. Mund ta heqësh kurdo.</dd></div>
+            <div><dt>Rikthe nga koshi</dt><dd>Fajllat e fshirë ruhen 30 ditë para se të fshihen përgjithmonë.</dd></div>
+            <div><dt>Shiko hapësirën</dt><dd>Çdo llogari fillon me 10 GB. Administratori mund ta ndryshojë kufirin.</dd></div>
+        </dl>
+    </section>
+
+    <section>
+        <h2>Si fillon</h2>
+        <ol class="steps">
+            <li><strong>Regjistrohu</strong> me një emër përdoruesi dhe fjalëkalim.</li>
+            <li><strong>Prit aktivizimin</strong> nga administratori.</li>
+            <li><strong>Hyr</strong>, krijo një dosje dhe ngarko fajllin e parë.</li>
+        </ol>
+    </section>
+
+    <section>
+        <h2>Kush çfarë bën</h2>
+        <dl class="roles">
+            <div><dt>Përdoruesi</dt><dd>Ngarkon, shkarkon dhe ndan dosjet e veta.</dd></div>
+            <div><dt>Udhëheqësi i njësisë</dt><dd>Krijon grupe dhe menaxhon lejet e dosjeve të njësisë.</dd></div>
+            <div><dt>Administratori</dt><dd>Menaxhon llogaritë, rolet dhe kuotat, dhe sheh regjistrin e veprimeve. Nuk i lexon fajllat pa leje.</dd></div>
+        </dl>
+    </section>
+</main>
+
+<footer class="wrap">
+    DFSS (Distributed File Storage System) është prototip studentor në lëndën Inxhinieri Softuerike.
+</footer>
+
+</body>
+</html>

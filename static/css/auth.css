@@ -1,0 +1,189 @@
+/* Stili i përbashkët i faqeve Fajllat, Dosjet, Grupet dhe Përdoruesit.
+   Ngjyrat dhe menuja vijnë nga admin.css. */
+
+/* MENUJA */
+.sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.logo { margin-bottom: 36px; }
+.menu { margin-bottom: 20px; }
+.menu-item { padding: 12px 14px; margin-bottom: 4px; }
+.menu-title.admin-title { margin-top: 24px; }
+.admin-profile { flex-wrap: wrap; }
+.profile-name { min-width: 0; overflow-wrap: anywhere; }
+.logout-form { width: 100%; }
+.logout-form button {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 7px;
+    background: #2d4263;
+    color: white;
+    cursor: pointer;
+}
+.logout-form button:hover { background: #3a5480; }
+
+/* FAQJA */
+.app-page .topbar { gap: 16px; margin-bottom: 26px; }
+.card {
+    background: white;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    border-radius: 13px;
+    border: 1px solid #edf0f5;
+    box-shadow: 0 3px 15px #17243a08;
+}
+.card h2 { font-size: 17px; overflow-wrap: anywhere; }
+.card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.card-head > div { flex: 1; min-width: 180px; }
+.card-head p { margin-top: 5px; color: #66738a; font-size: 13px; }
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 8px;
+    font: 600 14px Arial, sans-serif;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.btn.primary { background: #2f6ce0; color: white; }
+.btn.primary:hover { background: #2459c0; }
+.btn.light { background: #edf0f5; color: #344258; }
+.btn.light:hover { background: #e0e5ed; }
+.btn.danger { background: #ffeeee; color: #b93a3a; }
+.btn.danger:hover { background: #ffdede; }
+.btn:disabled { opacity: 0.6; cursor: wait; }
+.btn:focus-visible, .menu-item:focus-visible, summary:focus-visible {
+    outline: 3px solid #8ab0f8;
+    outline-offset: 2px;
+}
+
+.tag {
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: #edf3ff;
+    color: #2b5fc4;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.tag.off { background: #fff1df; color: #8f5710; }
+
+/* FORMULARËT */
+.search-row { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.search-row label, dialog label { display: grid; gap: 7px; font-size: 13px; font-weight: bold; }
+.search-row label { flex: 0 1 160px; }
+.search-row label.grow { flex: 1 1 220px; }
+.app-page input:not([type="hidden"]), .app-page select {
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+    padding: 0 11px;
+    border: 1px solid #cfd7e3;
+    border-radius: 8px;
+    background: white;
+    color: #263247;
+    font: 14px Arial, sans-serif;
+}
+.app-page input[type="file"] { height: auto; padding: 9px; }
+.app-page input:focus, .app-page select:focus { border-color: #3978ed; outline: 2px solid #cfe0ff; }
+
+/* TABELAT */
+.app-page table { min-width: 700px; }
+.app-page th { white-space: nowrap; color: #5d6a80; }
+.app-page td { font-size: 14px; }
+.app-page .file-name { color: #263247; font-weight: bold; overflow-wrap: anywhere; }
+.app-page .actions { text-align: right; white-space: nowrap; }
+.app-page .actions .btn { margin-left: 6px; }
+.app-page .empty-message { font-size: 14px; color: #66738a; }
+.cell-form { display: flex; align-items: center; gap: 8px; }
+.cell-form input { max-width: 120px; }
+
+/* KUOTA */
+.quota-text { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 14px; }
+progress {
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 4px;
+    background: #e8ecf3;
+    overflow: hidden;
+}
+progress::-webkit-progress-bar { background: #e8ecf3; }
+progress::-webkit-progress-value { background: #3978ed; }
+progress::-moz-progress-bar { background: #3978ed; }
+progress.full::-webkit-progress-value { background: #d34e4e; }
+progress.full::-moz-progress-bar { background: #d34e4e; }
+
+/* DOSJET DHE GRUPET */
+details { margin-top: 16px; padding-top: 14px; border-top: 1px solid #edf0f5; }
+summary { cursor: pointer; font-size: 14px; font-weight: bold; color: #2b5fc4; }
+.people { list-style: none; margin: 14px 0; }
+.people li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 14px;
+}
+.people li > span:first-child { flex: 1; overflow-wrap: anywhere; }
+.owner-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 12px;
+    margin-top: 18px;
+}
+.owner-row .search-row label { flex-basis: 290px; }
+.owner-row .search-row { flex: 1; }
+
+/* DRITARET DHE MESAZHET */
+dialog {
+    width: min(440px, calc(100vw - 32px));
+    margin: auto;
+    padding: 24px;
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 20px 60px #17243a40;
+    color: #263247;
+}
+dialog::backdrop { background: #17243a80; }
+dialog form { display: grid; gap: 18px; }
+dialog h2 { font-size: 19px; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+.toast {
+    position: fixed;
+    inset: auto 24px 24px auto;
+    max-width: min(380px, calc(100vw - 48px));
+    padding: 14px 18px;
+    border: none;
+    border-radius: 9px;
+    background: #17653f;
+    color: white;
+    font-size: 14px;
+}
+.toast.error { background: #a83232; }
+
+@media (max-width: 650px) {
+    .sidebar { position: static; height: auto; padding: 16px; }
+    .sidebar .sidebar-bottom { display: block; margin-top: 0; }
+    .logo { margin-bottom: 16px; }
+    .menu { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 14px; }
+    .menu-title { display: none; }
+    .menu-item { margin: 0; padding: 11px; }
+    .menu-item span { margin-right: 6px; }
+    .admin-profile { padding-top: 14px; }
+    .profile-name { flex: 1; }
+    .logout-form { width: auto; }
+    .logout-form button { padding: 10px 18px; }
+    .search-row label, .search-row label.grow { flex: 1 1 100%; }
+}

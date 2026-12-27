@@ -1,0 +1,87 @@
+/* Faqja kryesore. Ngjyrat janë të njëjta me admin.css. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    color: #263247;
+    background: #f4f6fb;
+}
+
+.wrap { width: min(1080px, 100% - 40px); margin: 0 auto; }
+.top { background: #17243a; color: white; }
+
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 20px 0;
+}
+.brand { display: flex; align-items: center; gap: 12px; font-size: 21px; font-weight: bold; }
+.brand span {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: #3978ed;
+}
+nav, .buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 22px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-weight: bold;
+    text-decoration: none;
+    color: white;
+}
+.button.solid { background: #2f6ce0; }
+.button.solid:hover { background: #2459c0; }
+.button.outline { border-color: #5a6f92; }
+.button.outline:hover { background: #2d4263; }
+.button:focus-visible { outline: 3px solid #8ab0f8; outline-offset: 3px; }
+
+.hero {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    align-items: center;
+    gap: 56px;
+    padding: 64px 0 84px;
+}
+h1 { font-size: clamp(32px, 5vw, 50px); line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+.hero p { max-width: 46ch; margin: 20px 0 30px; font-size: 18px; color: #c6d0e0; }
+
+.preview { padding: 22px; border-radius: 14px; background: white; color: #263247; }
+.preview-head, .preview-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.preview-head { padding-bottom: 14px; font-size: 19px; }
+.preview-row { padding: 13px 0; border-top: 1px solid #e6eaf1; font-size: 15px; }
+.preview span { padding: 5px 10px; border-radius: 6px; background: #edf3ff; color: #2b5fc4; font-size: 13px; font-weight: bold; }
+.preview .off b { color: #66738a; }
+.preview .off span { background: #edf0f5; color: #56637a; }
+
+main section { padding: 52px 0 0; }
+h2 { margin-bottom: 20px; font-size: 26px; }
+dt { font-weight: bold; font-size: 17px; }
+dd { margin-top: 5px; color: #536176; }
+
+.features { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 56px; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; padding: 0; list-style: none; counter-reset: step; }
+.steps li { counter-increment: step; padding: 22px; border-radius: 13px; background: white; border: 1px solid #e6eaf1; }
+.steps li::before { content: counter(step); display: block; margin-bottom: 8px; font-size: 24px; font-weight: bold; color: #2f6ce0; }
+.roles div { display: grid; grid-template-columns: 240px 1fr; gap: 20px; padding: 16px 0; border-top: 1px solid #d9dfe9; }
+.roles dd { margin: 0; }
+
+footer { margin-top: 56px !important; padding: 24px 0 36px; border-top: 1px solid #d9dfe9; font-size: 14px; color: #5d6a80; }
+
+@media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; gap: 36px; padding: 34px 0 52px; }
+    .features, .steps { grid-template-columns: 1fr; }
+    .roles div { grid-template-columns: 1fr; gap: 4px; }
+}
