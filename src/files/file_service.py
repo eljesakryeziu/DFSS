@@ -65,6 +65,7 @@ class FileService:
             # hapesira lirohet
             self.quota_service.release(reservation)
 
+    
     # Ruajtja e permbajtjes dhe metadata-s; deshtimi nuk le mbetje
     def store_file(self, uploaded_file, owner, folder_id):
 
@@ -90,25 +91,41 @@ class FileService:
 
             self.repository.save(metadata)
 
-            # Regjistrimi i ngarkimit ne audit log
-            self.audit_log.record(
-                owner,
-                "UPLOAD",
-                file_id,
-                "Fajlli u ngarkua: " + filename
-            )
+        except Exception as error:
 
-        except Exception:
+            # Pastrimi i fajllit fizik
             if os.path.exists(file_path):
                 os.remove(file_path)
 
+            # Pastrimi i metadata-s
             self.repository.delete(file_id)
 
+            # Regjistrimi i ngarkimit te deshtuar
+            try:
+                self.audit_log.record(
+                    owner,
+                    "UPLOAD_FAILED",
+                    file_id,
+                    "Ngarkimi deshtoi per fajllin: " + filename
+                    + " (" + type(error).__name__ + ")"
+                )
+            except Exception:
+                pass
+
             raise
+
+        # Regjistrimi i ngarkimit te suksesshem
+        self.audit_log.record(
+            owner,
+            "UPLOAD",
+            file_id,
+            "Fajlli u ngarkua: " + filename
+        )
 
         self.files[file_id] = metadata
 
         return metadata
+  
 
     # Pershkrimi permend pronarin kur veprimin e kryen dikush tjeter
     def describe(self, text, metadata, actor):
@@ -200,18 +217,46 @@ class FileService:
 
         return True
 
+    
     # Rikthimi i fajllit brenda 30 diteve
     def restore_file(self, file_id, actor=None):
 
         metadata = self.files.get(file_id)
 
-        if metadata is None or not metadata.is_deleted:
+        if metadata is None:
+            self.audit_log.record(
+                actor or "unknown",
+                "RESTORE_FAILED",
+                file_id,
+                "Rikthimi deshtoi: fajlli nuk u gjet"
+            )
+            return False
+
+        if not metadata.is_deleted:
+            self.audit_log.record(
+                actor or metadata.owner,
+                "RESTORE_FAILED",
+                file_id,
+                "Rikthimi deshtoi: fajlli nuk eshte i fshire"
+            )
             return False
 
         if metadata.retention_until is None:
+            self.audit_log.record(
+                actor or metadata.owner,
+                "RESTORE_FAILED",
+                file_id,
+                "Rikthimi deshtoi: afati i ruajtjes mungon"
+            )
             return False
 
         if datetime.now() >= metadata.retention_until:
+            self.audit_log.record(
+                actor or metadata.owner,
+                "RESTORE_FAILED",
+                file_id,
+                "Rikthimi deshtoi: afati prej 30 ditesh ka skaduar"
+            )
             return False
 
         metadata.is_deleted = False
@@ -230,6 +275,8 @@ class FileService:
 
         return True
 
+
+    
     # Shkarkimi i fajllit
     def download_file(self, file_id, actor=None):
 
@@ -241,7 +288,7 @@ class FileService:
                 actor or "unknown",
                 "DOWNLOAD_FAILED",
                 file_id,
-                "Shkarkimi deshtoi"
+                "Shkarkimi deshtoi: fajlli nuk u gjet ose eshte i fshire"
             )
 
             return None
@@ -249,6 +296,14 @@ class FileService:
         file_path = os.path.join(self.storage_path, file_id)
 
         if not os.path.exists(file_path):
+
+            self.audit_log.record(
+                actor or metadata.owner,
+                "DOWNLOAD_FAILED",
+                file_id,
+                "Shkarkimi deshtoi: permbajtja e fajllit mungon ne server"
+            )
+
             return None
 
         # Regjistrimi i shkarkimit ne audit log
@@ -260,6 +315,7 @@ class FileService:
         )
 
         return file_path
+
 
     # Kontrollimi i afatit dhe fshirja permanente
     def check_retention(self):
